@@ -82,7 +82,12 @@ export async function runDeltaSync(
 
   // Skip cloud Postgres sync if businessId is a local non-UUID sentinel (e.g. 'local-admin-biz')
   if (!businessId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(businessId)) {
-    return { tablesUpdated: [], totalRowsPulled: 0 }
+    return {
+      success: true,
+      tablesChecked: 0,
+      rowsPulled: 0,
+      durationMs: 0,
+    }
   }
 
   // Convert Unix ms timestamp to ISO string for Supabase comparison
