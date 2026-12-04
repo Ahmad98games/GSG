@@ -11,7 +11,7 @@ export interface StockFilters {
 
 export const useStockQuery = (filters: StockFilters) => {
   const supabase = createClient();
-  const { profile } = useBusinessProfileStore();
+  const profile = useBusinessProfileStore((s) => s.profile);
 
   return useInfiniteQuery({
     queryKey: ['stock', profile?.id, filters],

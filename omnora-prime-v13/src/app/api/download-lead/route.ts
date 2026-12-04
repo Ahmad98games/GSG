@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
     console.log(`[DownloadLead] Registered ${platform.toUpperCase()} download lead: ${fullName} (${cleanPhone}) for ${bizName}`);
 
     const downloadUrl = platform === 'android' 
-      ? 'https://pub-8c464d0d92ff44abbf70c58c362ad258.r2.dev/noxis-preview.apk'
+      ? 'https://pub-8c464d0d92ff44abbf70c58c362ad258.r2.dev/noxismobilehub.apk'
       : '/api/download-software?format=zip&trial=true&redirect=true';
 
     return NextResponse.json({

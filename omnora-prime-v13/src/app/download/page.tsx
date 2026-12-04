@@ -14,7 +14,7 @@ import {
 
 // â”€â”€ ALL BACKEND CONSTANTS PRESERVED â”€â”€
 const DOWNLOAD_EXE_URL = '/api/download-software?trial=true&redirect=true';
-const CLOUDFLARE_APK_URL = 'https://pub-8c464d0d92ff44abbf70c58c362ad258.r2.dev/noxis-preview.apk';
+const CLOUDFLARE_APK_URL = 'https://pub-8c464d0d92ff44abbf70c58c362ad258.r2.dev/noxismobilehub.apk';
 const APK_DOWNLOAD_URL = '/api/download-apk';
 const WHATSAPP_SUPPORT_URL = 'https://wa.me/923264742678?text=Salam%20Omnora,%20I%20have%20installed%20Noxis%20Hub%20and%20want%20to%20activate%20my%20license.%20My%20Machine%20ID%20is:%20';
 
@@ -476,7 +476,7 @@ export default function DownloadPage() {
                 Download for Android (APK)
               </button>
               <div className="flex items-center justify-between mt-2.5 px-0.5">
-                <span className="text-[10px] text-zinc-600">noxis-preview.apk</span>
+                <span className="text-[10px] text-zinc-600">noxismobilehub.apk</span>
                 <button
                   type="button"
                   onClick={() => setShowApkQr(!showApkQr)}

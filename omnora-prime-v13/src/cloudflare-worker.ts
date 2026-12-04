@@ -376,6 +376,134 @@ export default {
       }
     }
 
+    // 2.5. API: Paddle Webhook Handler (Signature Verified via Web Crypto HMAC-SHA256)
+    if (url.pathname === '/api/webhooks/paddle' && request.method === 'POST') {
+      try {
+        const rawBody = await request.text();
+        const sigHeader = request.headers.get('paddle-signature') || '';
+        const webhookSecret = env?.PADDLE_WEBHOOK_SECRET || '';
+
+        if (!sigHeader || !webhookSecret) {
+          return new Response(
+            JSON.stringify({ error: 'Missing paddle-signature or PADDLE_WEBHOOK_SECRET' }),
+            { status: 401, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+
+        // Parse ts=...;h1=...
+        const parts: Record<string, string> = {};
+        for (const seg of sigHeader.split(';')) {
+          const [k, v] = seg.split('=');
+          if (k && v) parts[k.trim()] = v.trim();
+        }
+        const ts = parts['ts'];
+        const h1 = parts['h1'];
+        if (!ts || !h1) {
+          return new Response(JSON.stringify({ error: 'Malformed paddle-signature' }), {
+            status: 401,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+
+        // Verify HMAC-SHA256(ts + ':' + rawBody, webhookSecret)
+        const enc = new TextEncoder();
+        const cryptoKey = await crypto.subtle.importKey(
+          'raw',
+          enc.encode(webhookSecret),
+          { name: 'HMAC', hash: 'SHA-256' },
+          false,
+          ['sign']
+        );
+        const mac = await crypto.subtle.sign('HMAC', cryptoKey, enc.encode(`${ts}:${rawBody}`));
+        const computedHex = Array.from(new Uint8Array(mac))
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('');
+
+        if (computedHex !== h1.toLowerCase()) {
+          return new Response(JSON.stringify({ error: 'Invalid Paddle webhook signature' }), {
+            status: 401,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+
+        const event = JSON.parse(rawBody);
+        const eventType = event?.event_type || '';
+        const data = event?.data || {};
+        const supabaseUrl = env?.NEXT_PUBLIC_SUPABASE_URL || 'https://zgxmvwxzjmpmesqliwxl.supabase.co';
+        const supabaseKey = env?.SUPABASE_SERVICE_ROLE_KEY || 'sb_publishable_cGJQMAam_R4JU3X4IEIrkQ_EPeSsQIt';
+
+        if (eventType === 'customer.created' || eventType === 'customer.updated') {
+          if (data.id && data.email) {
+            await fetch(`${supabaseUrl}/rest/v1/customers?on_conflict=customer_id`, {
+              method: 'POST',
+              headers: {
+                apikey: supabaseKey,
+                Authorization: `Bearer ${supabaseKey}`,
+                'Content-Type': 'application/json',
+                Prefer: 'resolution=merge-duplicates,return=minimal',
+              },
+              body: JSON.stringify({
+                customer_id: data.id,
+                email: data.email,
+                user_id: data.custom_data?.userId || data.custom_data?.user_id || null,
+                updated_at: new Date().toISOString(),
+              }),
+            });
+          }
+        } else if (
+          eventType === 'subscription.created' ||
+          eventType === 'subscription.updated' ||
+          eventType === 'subscription.canceled'
+        ) {
+          if (data.id && data.customer_id) {
+            const firstItem = Array.isArray(data.items) ? data.items[0] : null;
+            await fetch(`${supabaseUrl}/rest/v1/customers?on_conflict=customer_id`, {
+              method: 'POST',
+              headers: {
+                apikey: supabaseKey,
+                Authorization: `Bearer ${supabaseKey}`,
+                'Content-Type': 'application/json',
+                Prefer: 'resolution=ignore-duplicates,return=minimal',
+              },
+              body: JSON.stringify({
+                customer_id: data.customer_id,
+                email: `${data.customer_id}@pending.paddle`,
+              }),
+            });
+            await fetch(`${supabaseUrl}/rest/v1/subscriptions?on_conflict=subscription_id`, {
+              method: 'POST',
+              headers: {
+                apikey: supabaseKey,
+                Authorization: `Bearer ${supabaseKey}`,
+                'Content-Type': 'application/json',
+                Prefer: 'resolution=merge-duplicates,return=minimal',
+              },
+              body: JSON.stringify({
+                subscription_id: data.id,
+                customer_id: data.customer_id,
+                status: data.status || (eventType === 'subscription.canceled' ? 'canceled' : 'active'),
+                price_id: firstItem?.price?.id || '',
+                product_id: firstItem?.price?.product_id || '',
+                scheduled_change_action: data.scheduled_change?.action || null,
+                scheduled_change_at: data.scheduled_change?.effective_at || null,
+                updated_at: new Date().toISOString(),
+              }),
+            });
+          }
+        }
+
+        return new Response(JSON.stringify({ received: true, eventType }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      } catch (err: any) {
+        return new Response(JSON.stringify({ error: err?.message || 'Webhook error' }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+    }
+
     // 3. Fallback: Static Assets
     return env.ASSETS.fetch(request);
   }

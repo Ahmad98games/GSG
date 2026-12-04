@@ -43,7 +43,8 @@ export function UserSwitchModal({ isOpen, onClose }: UserSwitchModalProps) {
   const pathname = usePathname()
   const toast = useToast()
   const { profile } = useBusinessProfile()
-  const { currentUser, setCurrentUser } = useCurrentUserStore()
+  const currentUser = useCurrentUserStore((s) => s.currentUser)
+  const setCurrentUser = useCurrentUserStore((s) => s.setCurrentUser)
   const { isOwner, role: activeRole } = usePermissions()
 
   const bizId = profile?.id || 'local_tenant'

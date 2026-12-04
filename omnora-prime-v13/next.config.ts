@@ -13,18 +13,20 @@ const getCSP = () => {
 
   const policy: Record<string, string[]> = {
     'default-src': ["'self'"],
-    'script-src': ["'self'", "'unsafe-inline'", !isProd ? "'unsafe-eval'" : ""].filter(Boolean),
-    'style-src': ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"], // Required for Tailwind & Urdu Google fonts
-    'img-src': ["'self'", "data:", "blob:", "https://*.supabase.co"],
+    'script-src': ["'self'", "'unsafe-inline'", "https://cdn.paddle.com", "https://sandbox-cdn.paddle.com", !isProd ? "'unsafe-eval'" : ""].filter(Boolean),
+    'style-src': ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.paddle.com", "https://sandbox-cdn.paddle.com"], // Required for Tailwind, Urdu fonts & Paddle Checkout
+    'img-src': ["'self'", "data:", "blob:", "https://*.supabase.co", "https://*.paddle.com"],
     'connect-src': [
       "'self'", 
       "https://*.supabase.co", 
       "wss://*.supabase.co", 
       "https://api.stripe.com",
+      "https://*.paddle.com",
       "https://www.gstatic.com",
       "https://cloudflare.com",
       "https://dns.google"
     ],
+    'frame-src': ["'self'", "https://*.paddle.com"],
     'font-src': ["'self'", "data:", "https://fonts.gstatic.com"],
     'media-src': ["'self'", "blob:"],
     'frame-ancestors': [isElectron ? "'self'" : "'none'"],

@@ -431,8 +431,8 @@ export default function DevicesPage() {
 
         <div className="flex items-center gap-2 shrink-0">
           <a
-            href="https://pub-8c464d0d92ff44abbf70c58c362ad258.r2.dev/noxis-preview.apk"
-            download="Noxis-Mobile-Terminal-v14.0.0.apk"
+            href="https://pub-8c464d0d92ff44abbf70c58c362ad258.r2.dev/noxismobilehub.apk"
+            download="noxismobilehub.apk"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-[#60A5FA] to-[#08EBF6] text-black hover:opacity-95 rounded-sm text-[11px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer shadow-[0_0_15px_rgba(96,165,250,0.2)]"

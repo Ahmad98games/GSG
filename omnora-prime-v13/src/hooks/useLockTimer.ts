@@ -4,20 +4,11 @@ import { useEffect, useRef } from 'react'
 import { useLockStore } from '@/stores/lockStore'
 
 export function useLockTimer() {
-  const {
-    isLocked,
-    lastActivityAt,
-    autoLockMinutes,
-    hasPinConfigured,
-    lock,
-    recordActivity,
-    setAutoLockMinutes,
-    setHasPinConfigured,
-  } = useLockStore()
-
+  const autoLockMinutes = useLockStore((s) => s.autoLockMinutes)
+  const hasPinConfigured = useLockStore((s) => s.hasPinConfigured)
   const lastWriteRef = useRef<number>(0)
 
-  // Hydrate initial PIN & timeout configuration from Electron store
+  // Hydrate initial PIN & timeout configuration from Electron store once on mount
   useEffect(() => {
     if (typeof window === 'undefined') return
     const api = (window as any).electronAPI
@@ -32,12 +23,13 @@ export function useLockTimer() {
           api.store.isLocked?.().catch(() => false),
         ])
         if (cancelled) return
-        setHasPinConfigured(Boolean(pinEnabled))
+        const store = useLockStore.getState()
+        store.setHasPinConfigured(Boolean(pinEnabled))
         if (typeof timeout === 'number' && !isNaN(timeout)) {
-          setAutoLockMinutes(timeout)
+          store.setAutoLockMinutes(timeout)
         }
         if (storeLocked && pinEnabled) {
-          lock()
+          store.lock()
         }
       } catch {}
     })()
@@ -45,7 +37,7 @@ export function useLockTimer() {
     return () => {
       cancelled = true
     }
-  }, [setHasPinConfigured, setAutoLockMinutes, lock])
+  }, [])
 
   // Idle timer check (every 10 seconds)
   useEffect(() => {
@@ -69,7 +61,7 @@ export function useLockTimer() {
     return () => clearInterval(checkInterval)
   }, [autoLockMinutes, hasPinConfigured])
 
-  // Track mouse & keyboard activity + Ctrl+L shortcut
+  // Track mouse & keyboard activity + Ctrl+L shortcut (bound once)
   useEffect(() => {
     if (typeof window === 'undefined') return
 
@@ -79,7 +71,7 @@ export function useLockTimer() {
       const now = Date.now()
       if (now - lastWriteRef.current > 1000) {
         lastWriteRef.current = now
-        recordActivity()
+        useLockStore.getState().recordActivity()
       }
     }
 
@@ -103,5 +95,5 @@ export function useLockTimer() {
       events.forEach((ev) => window.removeEventListener(ev, handleActivity))
       window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [recordActivity, isLocked, lastActivityAt])
+  }, [])
 }

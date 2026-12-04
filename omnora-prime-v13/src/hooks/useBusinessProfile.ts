@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useBusinessProfileStore, BusinessProfile } from '@/store/BusinessProfileStore';
 import { createClient } from '@/lib/supabase/client';
 import { getCurrencySymbol } from '@/lib/constants/currencies';
@@ -11,7 +12,15 @@ const isUuid = (val: string | null | undefined): boolean => {
 const DEFAULT_BIZ_ID = '00000000-0000-0000-0000-000000000000';
 
 export const useBusinessProfile = () => {
-  const { profile, isLoaded, setProfile, setLoaded, setOffline } = useBusinessProfileStore();
+  const { profile, isLoaded, setProfile, setLoaded, setOffline } = useBusinessProfileStore(
+    useShallow((s) => ({
+      profile: s.profile,
+      isLoaded: s.isLoaded,
+      setProfile: s.setProfile,
+      setLoaded: s.setLoaded,
+      setOffline: s.setOffline,
+    }))
+  );
   const supabase = createClient();
   const fetchAttempted = useRef(false);
 

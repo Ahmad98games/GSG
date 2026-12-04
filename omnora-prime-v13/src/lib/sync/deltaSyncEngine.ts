@@ -80,6 +80,11 @@ export async function runDeltaSync(
   let totalRowsPulled = 0
   const tablesWithNewData: string[] = []
 
+  // Skip cloud Postgres sync if businessId is a local non-UUID sentinel (e.g. 'local-admin-biz')
+  if (!businessId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(businessId)) {
+    return { tablesUpdated: [], totalRowsPulled: 0 }
+  }
+
   // Convert Unix ms timestamp to ISO string for Supabase comparison
   const lastSyncIso = lastSyncAt === 0
     ? new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() // Default: last 24 hours

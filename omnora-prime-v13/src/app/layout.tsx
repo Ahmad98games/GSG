@@ -203,18 +203,12 @@ export default async function RootLayout({
         <link
           href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap"
           rel="stylesheet"
-          media="print"
-          // @ts-ignore
-          onLoad="this.media='all'"
         />
         {/* Dynamic Font Loading (non-blocking) */}
         {(locale === 'ar' || locale === 'fa') && (
           <link
             href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap"
             rel="stylesheet"
-            media="print"
-            // @ts-ignore
-            onLoad="this.media='all'"
           />
         )}
         {locale === 'hi' && (
