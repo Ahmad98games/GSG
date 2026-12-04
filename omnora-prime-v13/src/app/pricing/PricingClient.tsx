@@ -23,10 +23,11 @@ export default function PricingClient({ initialCountryCode }: PricingClientProps
   const [loadingPrices, setLoadingPrices] = useState<boolean>(true)
   const [userEmail, setUserEmail] = useState<string | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
+  const [paddleCustomerId, setPaddleCustomerId] = useState<string | null>(null)
   const paddleInitRef = useRef(false)
   const pricePreviewKeyRef = useRef<string>('')
 
-  // Load signed-in user email if available (for prefilling Paddle Checkout)
+  // Load signed-in user email and Paddle customer ID if available (for prefilling Checkout & Paddle Retain)
   useEffect(() => {
     let cancelled = false
     ;(async () => {
@@ -36,6 +37,16 @@ export default function PricingClient({ initialCountryCode }: PricingClientProps
         if (!cancelled && user) {
           setUserEmail(user.email || null)
           setUserId(user.id || null)
+          if (user.email) {
+            const { data: cust } = await supabase
+              .from('customers')
+              .select('customer_id')
+              .eq('email', user.email)
+              .maybeSingle()
+            if (!cancelled && cust?.customer_id && String(cust.customer_id).startsWith('ctm_')) {
+              setPaddleCustomerId(cust.customer_id)
+            }
+          }
         }
       } catch {}
     })()
@@ -98,6 +109,15 @@ export default function PricingClient({ initialCountryCode }: PricingClientProps
       cancelled = true
     }
   }, [])
+
+  // Pass Paddle customer ID to Paddle Retain once resolved (without re-initializing)
+  useEffect(() => {
+    if (paddle && paddleCustomerId) {
+      try {
+        paddle.Update({ pwCustomer: { id: paddleCustomerId } })
+      } catch {}
+    }
+  }, [paddle, paddleCustomerId])
 
   // Fetch localized prices via Paddle.PricePreview()
   const allPriceIds = useMemo(() => {

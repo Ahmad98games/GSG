@@ -376,9 +376,29 @@ export default {
       }
     }
 
-    // 2.5. API: Paddle Webhook Handler (Signature Verified via Web Crypto HMAC-SHA256)
+    // 2.5. API: Paddle Webhook Handler (Signature Verified via Web Crypto HMAC-SHA256 + Live IP Allowlist)
     if (url.pathname === '/api/webhooks/paddle' && request.method === 'POST') {
       try {
+        const paddleEnv = (env?.PADDLE_ENV || '').toLowerCase();
+        if (paddleEnv === 'production' || paddleEnv === 'live') {
+          const clientIp = (request.headers.get('cf-connecting-ip') || '').trim();
+          const ipsResp = await fetch('https://api.paddle.com/ips', {
+            cf: { cacheTtl: 900, cacheEverything: true },
+          } as RequestInit);
+          if (ipsResp.ok) {
+            const ipsJson = (await ipsResp.json()) as { data?: { ipv4_cidrs?: string[] } };
+            const allowedIps = new Set(
+              (ipsJson?.data?.ipv4_cidrs || []).map((cidr) => cidr.split('/')[0].trim())
+            );
+            if (allowedIps.size > 0 && (!clientIp || !allowedIps.has(clientIp))) {
+              return new Response(JSON.stringify({ error: 'Forbidden: non-Paddle source IP' }), {
+                status: 403,
+                headers: { 'Content-Type': 'application/json' },
+              });
+            }
+          }
+        }
+
         const rawBody = await request.text();
         const sigHeader = request.headers.get('paddle-signature') || '';
         const webhookSecret = env?.PADDLE_WEBHOOK_SECRET || '';
