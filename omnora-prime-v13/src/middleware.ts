@@ -7,6 +7,7 @@ const defaultLocale = 'en';
 
 // Public marketing & external customer routes allowed on web
 const ALLOWED_WEB_PREFIXES = [
+  '/apps',
   '/features',
   '/pricing',
   '/industries',

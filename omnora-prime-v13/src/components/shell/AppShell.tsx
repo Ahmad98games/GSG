@@ -461,6 +461,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/login") || 
     pathname.startsWith("/signup") || 
     pathname.startsWith("/setup") ||
+    pathname.startsWith("/apps") ||
     pathname.startsWith("/features") ||
     pathname.startsWith("/download") ||
     pathname.startsWith("/pricing") ||
