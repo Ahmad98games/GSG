@@ -51,6 +51,8 @@ export interface AppCatalogEntry {
   accentBgClass: string;
   accentTextClass: string;
   accentBorderClass: string;
+  pageBgClass: string;
+  ctaBgClass: string;
   logoUrl?: string;
   landingPath: `/apps/${AppSlug}`;
   privacyPath: `/privacy/${AppSlug}`;
@@ -78,6 +80,8 @@ export const APPS_CATALOG: Record<AppSlug, AppCatalogEntry> = {
     accentBgClass: 'bg-emerald-50',
     accentTextClass: 'text-emerald-700',
     accentBorderClass: 'border-emerald-200',
+    pageBgClass: 'bg-[#f4f9f5]',
+    ctaBgClass: 'bg-emerald-700 hover:bg-emerald-800',
     logoUrl: '/images/apps/pokivines-logo.png',
     landingPath: '/apps/pokivines',
     privacyPath: '/privacy/pokivines',
@@ -224,6 +228,8 @@ export const APPS_CATALOG: Record<AppSlug, AppCatalogEntry> = {
     accentBgClass: 'bg-sky-50',
     accentTextClass: 'text-sky-700',
     accentBorderClass: 'border-sky-200',
+    pageBgClass: 'bg-[#f3f8fc]',
+    ctaBgClass: 'bg-sky-700 hover:bg-sky-800',
     landingPath: '/apps/katfit',
     privacyPath: '/privacy/katfit',
     storeUrl: '[PLAY_STORE_URL_PLACEHOLDER]',
@@ -373,6 +379,8 @@ export const APPS_CATALOG: Record<AppSlug, AppCatalogEntry> = {
     accentBgClass: 'bg-amber-50',
     accentTextClass: 'text-amber-700',
     accentBorderClass: 'border-amber-200',
+    pageBgClass: 'bg-[#faf8f4]',
+    ctaBgClass: 'bg-amber-700 hover:bg-amber-800',
     landingPath: '/apps/vineout',
     privacyPath: '/privacy/vineout',
     storeUrl: '[PLAY_STORE_URL_PLACEHOLDER]',

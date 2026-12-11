@@ -19,7 +19,12 @@ export function AppLandingView({ app }: AppLandingViewProps) {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14 space-y-14">
       {/* Hero Section */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+      <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+        <div
+          className="absolute inset-x-0 top-0 h-1.5"
+          style={{ backgroundColor: app.accentColor }}
+          aria-hidden="true"
+        />
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div className="space-y-5 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -74,11 +79,11 @@ export function AppLandingView({ app }: AppLandingViewProps) {
             <div className="flex flex-wrap items-center gap-3 pt-2">
               {isPlaceholderStore ? (
                 <span
-                  className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white"
+                  className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white shadow-xs ${app.ctaBgClass}`}
                   title="Replace [PLAY_STORE_URL_PLACEHOLDER] in src/data/appsCatalog.ts once live"
                 >
                   <span>Google Play</span>
-                  <span className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[11px]">
+                  <span className="rounded bg-white/20 px-1.5 py-0.5 font-mono text-[11px]">
                     {app.storeUrl}
                   </span>
                 </span>
@@ -87,7 +92,7 @@ export function AppLandingView({ app }: AppLandingViewProps) {
                   href={app.storeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-slate-800 transition-colors"
+                  className={`inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors ${app.ctaBgClass}`}
                 >
                   <span>Get on Google Play</span>
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />

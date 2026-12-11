@@ -17,9 +17,13 @@ export function AppPortalLayout({
   app,
   activeTab = 'directory',
 }: AppPortalLayoutProps) {
+  const pageBg = app?.pageBgClass ?? 'bg-[#f8fafc]';
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#f8fafc] text-slate-900 selection:bg-slate-900 selection:text-white">
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <div
+      className={`min-h-screen w-full flex flex-col ${pageBg} text-slate-900 selection:bg-slate-900 selection:text-white`}
+    >
+      <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <Link

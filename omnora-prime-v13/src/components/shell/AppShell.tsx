@@ -561,7 +561,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   if (shouldHideShell) {
+    const isStandaloneAppPortal =
+      pathname.startsWith("/apps") ||
+      pathname === "/privacy/pokivines" ||
+      pathname.startsWith("/privacy/pokivines/") ||
+      pathname === "/privacy/katfit" ||
+      pathname.startsWith("/privacy/katfit/") ||
+      pathname === "/privacy/vineout" ||
+      pathname.startsWith("/privacy/vineout/");
+
     const isAuthOrSpecial = 
+      isStandaloneAppPortal ||
       pathname.startsWith("/login") || 
       pathname.startsWith("/signup") || 
       pathname.startsWith("/setup") ||

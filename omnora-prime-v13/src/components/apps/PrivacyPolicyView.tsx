@@ -13,7 +13,12 @@ export function PrivacyPolicyView({ app }: PrivacyPolicyViewProps) {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14 space-y-10">
       {/* Header & Metadata Card */}
-      <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 space-y-5">
+      <header className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 space-y-5">
+        <div
+          className="absolute inset-x-0 top-0 h-1.5"
+          style={{ backgroundColor: app.accentColor }}
+          aria-hidden="true"
+        />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span
             className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium ${app.accentBgClass} ${app.accentTextClass} ${app.accentBorderClass}`}
