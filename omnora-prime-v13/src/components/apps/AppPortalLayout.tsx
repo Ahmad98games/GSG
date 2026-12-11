@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { OmnoraBrandLogo } from '@/components/apps/OmnoraBrandLogo';
 import {
   PUBLISHER_NAME,
   SUPPORT_CONTACT_EMAIL,
@@ -17,31 +18,24 @@ export function AppPortalLayout({
   app,
   activeTab = 'directory',
 }: AppPortalLayoutProps) {
-  const pageBg = app?.pageBgClass ?? 'bg-[#f8fafc]';
-
   return (
-    <div
-      className={`min-h-screen w-full flex flex-col ${pageBg} text-slate-900 selection:bg-slate-900 selection:text-white`}
-    >
-      <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+    <div className="min-h-screen w-full flex flex-col bg-[#090A0F] text-slate-100 selection:bg-white selection:text-slate-950">
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#090A0F]/80 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <Link
               href="/apps"
-              className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-slate-900 hover:text-slate-700 transition-colors"
+              className="inline-flex items-center hover:opacity-90 transition-opacity"
             >
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-slate-900 text-xs font-bold text-white">
-                OL
-              </span>
-              <span>{PUBLISHER_NAME}</span>
+              <OmnoraBrandLogo size="sm" />
             </Link>
 
             {app ? (
               <>
-                <span className="text-slate-300" aria-hidden="true">
+                <span className="text-slate-600" aria-hidden="true">
                   /
                 </span>
-                <span className="truncate text-sm font-medium text-slate-600">
+                <span className="truncate text-sm font-medium text-slate-300">
                   {app.name}
                 </span>
               </>
@@ -54,33 +48,33 @@ export function AppPortalLayout({
           >
             <Link
               href="/apps"
-              className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                 activeTab === 'directory'
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'bg-white/10 text-white ring-1 ring-white/15'
+                  : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'
               }`}
             >
-              All Apps
+              Apps
             </Link>
 
             {app ? (
               <>
                 <Link
                   href={app.landingPath}
-                  className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                     activeTab === 'landing'
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'bg-white/10 text-white ring-1 ring-white/15'
+                      : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'
                   }`}
                 >
                   Overview
                 </Link>
                 <Link
                   href={app.privacyPath}
-                  className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                     activeTab === 'privacy'
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'bg-white/10 text-white ring-1 ring-white/15'
+                      : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'
                   }`}
                 >
                   Privacy Policy
@@ -93,43 +87,60 @@ export function AppPortalLayout({
 
       <main className="flex-1">{children}</main>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="space-y-1">
-            <p className="font-semibold text-slate-800">
-              {PUBLISHER_NAME}
-            </p>
-            <p>
-              Support &amp; Publisher Contact:{' '}
-              <span className="font-mono text-slate-700">
+      <footer className="border-t border-white/[0.08] bg-[#0B0D13]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-8 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="space-y-2">
+            <OmnoraBrandLogo size="sm" />
+            <p className="text-slate-400">
+              Published by <span className="text-slate-200">{PUBLISHER_NAME}</span>{' '}
+              &middot; Support:{' '}
+              <a
+                href={`mailto:${SUPPORT_CONTACT_EMAIL}`}
+                className="text-slate-200 underline decoration-white/20 underline-offset-4 hover:text-white transition-colors"
+              >
                 {SUPPORT_CONTACT_EMAIL}
-              </span>
+              </a>
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-5 text-xs">
             <Link
               href="/apps"
-              className="hover:text-slate-900 transition-colors"
+              className="text-slate-400 hover:text-white transition-colors"
             >
-              Apps Directory
+              All Apps
             </Link>
             {app ? (
               <>
                 <Link
                   href={app.landingPath}
-                  className="hover:text-slate-900 transition-colors"
+                  className="text-slate-400 hover:text-white transition-colors"
                 >
-                  {app.name} Page
+                  {app.name}
                 </Link>
                 <Link
                   href={app.privacyPath}
-                  className="hover:text-slate-900 transition-colors"
+                  className="text-slate-400 hover:text-white transition-colors"
                 >
-                  {app.name} Privacy Policy
+                  Privacy Policy
                 </Link>
               </>
-            ) : null}
+            ) : (
+              <>
+                <Link
+                  href="/apps/pokivines"
+                  className="text-slate-400 hover:text-white transition-colors"
+                >
+                  PokiVines
+                </Link>
+                <Link
+                  href="/apps/katfit"
+                  className="text-slate-400 hover:text-white transition-colors"
+                >
+                  KatFit
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </footer>

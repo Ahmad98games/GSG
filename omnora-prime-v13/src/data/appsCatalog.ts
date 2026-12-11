@@ -1,10 +1,13 @@
-export type AppSlug = 'pokivines' | 'katfit' | 'vineout';
+export type AppSlug = 'pokivines' | 'katfit';
+
+export const APP_SLUGS: readonly AppSlug[] = ['pokivines', 'katfit'] as const;
 
 export const PUBLISHER_NAME = 'Omnora Labs';
 export const SITE_ORIGIN = 'https://noxishub.app';
-export const SUPPORT_CONTACT_EMAIL = '[support@omnora-labs-or-noxishub-contact]';
-export const PRIVACY_CONTACT_EMAIL = '[PRIVACY_CONTACT_EMAIL_PLACEHOLDER]';
+export const SUPPORT_CONTACT_EMAIL = 'omnora@noxishub.app';
+export const PRIVACY_CONTACT_EMAIL = 'omnora@noxishub.app';
 export const EFFECTIVE_DATE_PLACEHOLDER = '[EFFECTIVE_DATE_PLACEHOLDER]';
+export const OMNORA_LOGO_SRC = '/brand/omnora-labs-logo.png';
 
 export interface AppFeature {
   title: string;
@@ -47,13 +50,13 @@ export interface AppCatalogEntry {
   applicationCategory: string;
   statusBadge: string;
   platformLabel: string;
-  accentColor: string;
-  accentBgClass: string;
+  accentHex: string;
+  badgeClass: string;
   accentTextClass: string;
-  accentBorderClass: string;
-  pageBgClass: string;
-  ctaBgClass: string;
-  logoUrl?: string;
+  ctaClass: string;
+  ringClass: string;
+  /** Optional icon path under public/ (e.g. '/images/apps/katfit-logo.png') */
+  iconSrc?: string;
   landingPath: `/apps/${AppSlug}`;
   privacyPath: `/privacy/${AppSlug}`;
   storeUrl: string;
@@ -72,17 +75,17 @@ export const APPS_CATALOG: Record<AppSlug, AppCatalogEntry> = {
     tagline: 'Tactile vine-swinging & puzzle-platformer action for mobile.',
     shortDescription:
       'Swing across living canopies, chain momentum-based vine grabs, and clear handcrafted stages in a responsive arcade puzzle-platformer by Omnora Labs.',
-    category: 'Arcade & Puzzle Game',
+    category: 'Arcade & Puzzle',
     applicationCategory: 'GameApplication',
     statusBadge: 'Android Release Prep',
-    platformLabel: 'Android (Google Play)',
-    accentColor: '#16a34a',
-    accentBgClass: 'bg-emerald-50',
-    accentTextClass: 'text-emerald-700',
-    accentBorderClass: 'border-emerald-200',
-    pageBgClass: 'bg-[#f4f9f5]',
-    ctaBgClass: 'bg-emerald-700 hover:bg-emerald-800',
-    logoUrl: '/images/apps/pokivines-logo.png',
+    platformLabel: 'Android • Google Play',
+    accentHex: '#34d399',
+    badgeClass: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300',
+    accentTextClass: 'text-emerald-400',
+    ctaClass:
+      'bg-emerald-500 text-slate-950 hover:bg-emerald-400 shadow-lg shadow-emerald-500/15',
+    ringClass: 'hover:border-emerald-500/35',
+    iconSrc: '/images/apps/pokivines-logo.png',
     landingPath: '/apps/pokivines',
     privacyPath: '/privacy/pokivines',
     storeUrl: '[PLAY_STORE_URL_PLACEHOLDER]',
@@ -134,12 +137,14 @@ export const APPS_CATALOG: Record<AppSlug, AppCatalogEntry> = {
     showcaseFrames: [
       {
         label: 'Canopy Swing Loop',
-        caption: 'Screenshot slot — Replace with 16:9 gameplay capture showing vine arc & target anchor.',
+        caption:
+          '16:9 gameplay preview slot — drop your capture in public/images/apps/ to showcase.',
         aspect: 'aspect-video',
       },
       {
         label: 'Stage Selection & Hazards',
-        caption: 'Screenshot slot — Replace with level progression & obstacle preview.',
+        caption:
+          '16:9 level progression slot — showcase canopy obstacles and score checkpoints.',
         aspect: 'aspect-video',
       },
     ],
@@ -223,13 +228,15 @@ export const APPS_CATALOG: Record<AppSlug, AppCatalogEntry> = {
     category: 'Health & Fitness',
     applicationCategory: 'HealthApplication',
     statusBadge: 'Android Release Prep',
-    platformLabel: 'Android (Google Play)',
-    accentColor: '#0284c7',
-    accentBgClass: 'bg-sky-50',
-    accentTextClass: 'text-sky-700',
-    accentBorderClass: 'border-sky-200',
-    pageBgClass: 'bg-[#f3f8fc]',
-    ctaBgClass: 'bg-sky-700 hover:bg-sky-800',
+    platformLabel: 'Android • Google Play',
+    accentHex: '#38bdf8',
+    badgeClass: 'border-sky-500/25 bg-sky-500/10 text-sky-300',
+    accentTextClass: 'text-sky-400',
+    ctaClass:
+      'bg-sky-500 text-slate-950 hover:bg-sky-400 shadow-lg shadow-sky-500/15',
+    ringClass: 'hover:border-sky-500/35',
+    // Drop katfit-logo.png into public/images/apps/katfit-logo.png and set iconSrc when ready
+    iconSrc: undefined,
     landingPath: '/apps/katfit',
     privacyPath: '/privacy/katfit',
     storeUrl: '[PLAY_STORE_URL_PLACEHOLDER]',
@@ -260,7 +267,7 @@ export const APPS_CATALOG: Record<AppSlug, AppCatalogEntry> = {
       {
         title: 'Distraction-Free Workout Timer',
         description:
-          'High-contrast active/rest states designed for quick glances mid-set.',
+          'High-contrast active and rest states designed for quick glances mid-set.',
       },
       {
         title: 'Flexible Routine Blocks',
@@ -281,17 +288,17 @@ export const APPS_CATALOG: Record<AppSlug, AppCatalogEntry> = {
     showcaseFrames: [
       {
         label: 'Active Interval Timer',
-        caption: 'Mobile screenshot slot — Replace with active workout countdown screen.',
+        caption: 'Mobile screenshot slot — active workout countdown screen.',
         aspect: 'aspect-[9/16]',
       },
       {
         label: 'Weekly Streak Summary',
-        caption: 'Mobile screenshot slot — Replace with routine completion & habit view.',
+        caption: 'Mobile screenshot slot — routine completion & habit view.',
         aspect: 'aspect-[9/16]',
       },
       {
         label: 'Routine Customizer',
-        caption: 'Mobile screenshot slot — Replace with interval & rest duration controls.',
+        caption: 'Mobile screenshot slot — interval & rest duration controls.',
         aspect: 'aspect-[9/16]',
       },
     ],
@@ -364,132 +371,16 @@ export const APPS_CATALOG: Record<AppSlug, AppCatalogEntry> = {
       ],
     },
   },
-
-  vineout: {
-    slug: 'vineout',
-    name: 'Vineout',
-    tagline: 'Minimalist puzzle & path-clearing mobile experience.',
-    shortDescription:
-      'Untangle paths, clear gridlocks, and solve bite-sized spatial puzzles crafted by Omnora Labs.',
-    category: 'Puzzle Game',
-    applicationCategory: 'GameApplication',
-    statusBadge: 'Published / Listed',
-    platformLabel: 'Android (Google Play)',
-    accentColor: '#d97706',
-    accentBgClass: 'bg-amber-50',
-    accentTextClass: 'text-amber-700',
-    accentBorderClass: 'border-amber-200',
-    pageBgClass: 'bg-[#faf8f4]',
-    ctaBgClass: 'bg-amber-700 hover:bg-amber-800',
-    landingPath: '/apps/vineout',
-    privacyPath: '/privacy/vineout',
-    storeUrl: '[PLAY_STORE_URL_PLACEHOLDER]',
-    heroSummary:
-      'Vineout is a compact, tactile puzzle game focused on clean spatial logic and quick, satisfying stage clears without visual clutter.',
-    highlightsHeading: 'Key Highlights',
-    highlights: [
-      {
-        step: '01',
-        title: 'Clean Board Readability',
-        description:
-          'Every tile, direction, and blocker is immediately legible so you can focus on solving.',
-      },
-      {
-        step: '02',
-        title: 'Progressive Spatial Logic',
-        description:
-          'Starts intuitive and scales into clever multi-step sequence puzzles.',
-      },
-      {
-        step: '03',
-        title: 'Play Anywhere Offline',
-        description:
-          'Stage progress is saved locally on your device for uninterrupted play.',
-      },
-    ],
-    features: [
-      {
-        title: 'Instant Pickup & Play',
-        description: 'Zero onboarding friction — jump straight into puzzles.',
-      },
-      {
-        title: 'Local Save State',
-        description: 'Automatic on-device progress persistence.',
-      },
-    ],
-    showcaseFrames: [
-      {
-        label: 'Puzzle Board Preview',
-        caption: 'Screenshot slot — Replace with Vineout gameplay screenshot.',
-        aspect: 'aspect-video',
-      },
-    ],
-    privacy: {
-      effectiveDate: EFFECTIVE_DATE_PLACEHOLDER,
-      contactEmail: PRIVACY_CONTACT_EMAIL,
-      summary:
-        'This Privacy Policy describes how Omnora Labs handles information for the Vineout mobile application.',
-      sections: [
-        {
-          id: 'overview',
-          title: '1. Overview & Scope',
-          paragraphs: [
-            'This Privacy Policy applies exclusively to Vineout, published by Omnora Labs.',
-          ],
-        },
-        {
-          id: 'information-collected',
-          title: '2. Information We Collect & How It Is Used',
-          paragraphs: [
-            'Vineout stores stage progress and sound/display preferences locally on your device. Support emails sent to Omnora Labs are used solely to respond to your request.',
-          ],
-          note: '[ADJUST_PER_ACTUAL_SDKS_AND_PERMISSIONS]: Update if crash reporting or ad/analytics SDKs are active in the Vineout build.',
-        },
-        {
-          id: 'third-party-services',
-          title: '3. Third-Party Services & Advertising / Analytics',
-          paragraphs: [
-            'Any third-party distribution or optional SDK services included in the app operate under their own privacy policies. Omnora Labs does not sell user data.',
-          ],
-        },
-        {
-          id: 'retention-security',
-          title: '4. Data Retention & Security',
-          paragraphs: [
-            'Local progress stays on your device until cleared or uninstalled.',
-          ],
-        },
-        {
-          id: 'childrens-privacy',
-          title: "5. Children's Privacy",
-          paragraphs: [
-            'We do not knowingly collect personal contact information from children under 13.',
-          ],
-        },
-        {
-          id: 'your-choices',
-          title: '6. Your Choices & Data Deletion / Contact',
-          paragraphs: [
-            `Clear local data in device settings or contact ${PUBLISHER_NAME} at ${PRIVACY_CONTACT_EMAIL}.`,
-          ],
-        },
-        {
-          id: 'changes',
-          title: '7. Changes to This Privacy Policy',
-          paragraphs: [
-            'Updates will be published on this page with an updated Effective Date.',
-          ],
-        },
-      ],
-    },
-  },
 };
 
 export const APPS_LIST: AppCatalogEntry[] = [
   APPS_CATALOG.pokivines,
   APPS_CATALOG.katfit,
-  APPS_CATALOG.vineout,
 ];
+
+export function isAppSlug(value: string): value is AppSlug {
+  return APP_SLUGS.includes(value as AppSlug);
+}
 
 export function getAppEntry(slug: AppSlug): AppCatalogEntry {
   return APPS_CATALOG[slug];

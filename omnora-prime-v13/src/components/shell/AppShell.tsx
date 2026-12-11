@@ -566,9 +566,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       pathname === "/privacy/pokivines" ||
       pathname.startsWith("/privacy/pokivines/") ||
       pathname === "/privacy/katfit" ||
-      pathname.startsWith("/privacy/katfit/") ||
-      pathname === "/privacy/vineout" ||
-      pathname.startsWith("/privacy/vineout/");
+      pathname.startsWith("/privacy/katfit/");
 
     const isAuthOrSpecial = 
       isStandaloneAppPortal ||

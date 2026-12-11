@@ -11,7 +11,7 @@ export function buildAppLandingMetadata(slug: AppSlug): Metadata {
   const canonicalUrl = `${SITE_ORIGIN}${app.landingPath}`;
 
   return {
-    title: `${app.name} by ${PUBLISHER_NAME}`,
+    title: `${app.name} — ${PUBLISHER_NAME}`,
     description: app.shortDescription,
     alternates: {
       canonical: canonicalUrl,
@@ -22,7 +22,9 @@ export function buildAppLandingMetadata(slug: AppSlug): Metadata {
       siteName: PUBLISHER_NAME,
       title: `${app.name} — ${PUBLISHER_NAME}`,
       description: app.shortDescription,
-      ...(app.logoUrl ? { images: [{ url: `${SITE_ORIGIN}${app.logoUrl}`, alt: `${app.name} icon` }] } : {}),
+      ...(app.iconSrc
+        ? { images: [{ url: `${SITE_ORIGIN}${app.iconSrc}`, alt: `${app.name} icon` }] }
+        : {}),
     },
   };
 }
@@ -30,7 +32,7 @@ export function buildAppLandingMetadata(slug: AppSlug): Metadata {
 export function buildAppPrivacyMetadata(slug: AppSlug): Metadata {
   const app = getAppEntry(slug);
   const canonicalUrl = `${SITE_ORIGIN}${app.privacyPath}`;
-  const description = `Official Privacy Policy for ${app.name}, published by ${PUBLISHER_NAME}. Learn how local storage, permissions, and optional services are handled.`;
+  const description = `Official Privacy Policy for ${app.name}, published by ${PUBLISHER_NAME}.`;
 
   return {
     title: `${app.name} Privacy Policy — ${PUBLISHER_NAME}`,
