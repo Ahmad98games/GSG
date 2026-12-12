@@ -88,6 +88,7 @@ extraResources:
 
 win:
   icon: "build/icon.ico"
+  publisherName: "Omnora Labs"
   target:
     - target: nsis
       arch:

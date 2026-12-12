@@ -2,7 +2,7 @@
   "name": "noxis-hub",
   "version": "14.0.43",
   "description": "Noxis Industrial ERP Hub",
-  "author": "NOXIS Labs",
+  "author": "Omnora Labs",
   "private": true,
   "main": "dist-electron/electron/main.js",
   "scripts": {
