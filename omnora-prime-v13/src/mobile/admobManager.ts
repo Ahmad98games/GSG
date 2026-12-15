@@ -1,5 +1,13 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import { App } from '@capacitor/app';
+
+interface AppPlugin {
+  addListener(
+    eventName: 'appStateChange',
+    listenerFunc: (state: { isActive: boolean }) => void
+  ): Promise<{ remove: () => Promise<void> }>;
+}
+
+const App = registerPlugin<AppPlugin>('App');
 
 export interface AdMobIds {
   appId: string;

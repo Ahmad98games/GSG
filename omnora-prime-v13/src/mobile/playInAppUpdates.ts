@@ -1,11 +1,4 @@
-import { Capacitor } from '@capacitor/core';
-import { App } from '@capacitor/app';
-import {
-  AppUpdate,
-  AppUpdateAvailability,
-  FlexibleUpdateInstallStatus,
-  type AppUpdateInfo,
-} from '@capawesome/capacitor-app-update';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 
 export type UpdateFlowStatus =
   | 'idle'
@@ -23,6 +16,43 @@ export interface PlayUpdateState {
   downloadProgress?: number; // 0..100
   message?: string;
 }
+
+interface AppPlugin {
+  addListener(
+    eventName: 'appStateChange',
+    listenerFunc: (state: { isActive: boolean }) => void
+  ): Promise<{ remove: () => Promise<void> }>;
+}
+
+interface AppUpdatePlugin {
+  getAppUpdateInfo(): Promise<{
+    updateAvailability: number;
+    immediateUpdateAllowed?: boolean;
+    flexibleUpdateAllowed?: boolean;
+    availableVersionCode?: string | number;
+    updatePriority?: number;
+    clientVersionStalenessDays?: number;
+  }>;
+  performImmediateUpdate(): Promise<void>;
+  startFlexibleUpdate(): Promise<void>;
+  completeFlexibleUpdate(): Promise<void>;
+  addListener(
+    eventName: 'onFlexibleUpdateStateChange',
+    listenerFunc: (state: {
+      installStatus: number;
+      bytesDownloaded?: number;
+      totalBytesToDownload?: number;
+    }) => void
+  ): Promise<{ remove: () => Promise<void> }>;
+}
+
+const App = registerPlugin<AppPlugin>('App');
+const AppUpdate = registerPlugin<AppUpdatePlugin>('AppUpdate');
+
+const UPDATE_AVAILABLE = 2;
+const INSTALL_STATUS_DOWNLOADING = 2;
+const INSTALL_STATUS_FAILED = 5;
+const INSTALL_STATUS_DOWNLOADED = 11;
 
 type UpdateListener = (state: PlayUpdateState) => void;
 
@@ -80,9 +110,9 @@ export async function checkForPlayUpdate(options?: {
   emit({ status: 'checking' });
 
   try {
-    const info: AppUpdateInfo = await AppUpdate.getAppUpdateInfo();
+    const info = await AppUpdate.getAppUpdateInfo();
 
-    if (info.updateAvailability !== AppUpdateAvailability.UPDATE_AVAILABLE) {
+    if (info.updateAvailability !== UPDATE_AVAILABLE) {
       const upToDate: PlayUpdateState = { status: 'up_to_date' };
       emit(upToDate);
       return upToDate;
@@ -94,13 +124,11 @@ export async function checkForPlayUpdate(options?: {
       (typeof info.clientVersionStalenessDays === 'number' &&
         info.clientVersionStalenessDays >= URGENT_STALENESS_DAYS);
 
-    // 1. IMMEDIATE flow for critical bug fixes / high-priority releases
     if (isUrgent && info.immediateUpdateAllowed) {
       await AppUpdate.performImmediateUpdate();
       return currentState;
     }
 
-    // 2. FLEXIBLE flow for standard releases (background download + restart prompt)
     if (info.flexibleUpdateAllowed) {
       const available: PlayUpdateState = {
         status: 'available_flexible',
@@ -115,7 +143,6 @@ export async function checkForPlayUpdate(options?: {
     emit(fallback);
     return fallback;
   } catch (err: any) {
-    // Non-Play installs or emulators without Play Store throw here; fail gracefully
     const errState: PlayUpdateState = {
       status: 'error',
       message: err?.message || 'Play Store update check unavailable on this device.',
@@ -155,18 +182,18 @@ export async function initPlayInAppUpdates(): Promise<() => Promise<void>> {
 
   try {
     flexibleStateHandle = await AppUpdate.addListener('onFlexibleUpdateStateChange', (state) => {
-      if (state.installStatus === FlexibleUpdateInstallStatus.DOWNLOADING) {
+      if (state.installStatus === INSTALL_STATUS_DOWNLOADING) {
         const total = state.totalBytesToDownload || 0;
         const downloaded = state.bytesDownloaded || 0;
         const pct = total > 0 ? Math.round((downloaded / total) * 100) : 0;
         emit({ status: 'downloading', downloadProgress: pct });
-      } else if (state.installStatus === FlexibleUpdateInstallStatus.DOWNLOADED) {
+      } else if (state.installStatus === INSTALL_STATUS_DOWNLOADED) {
         emit({
           status: 'downloaded',
           downloadProgress: 100,
           message: 'Update downloaded. Restart Noxis Management Hub to finish installing.',
         });
-      } else if (state.installStatus === FlexibleUpdateInstallStatus.FAILED) {
+      } else if (state.installStatus === INSTALL_STATUS_FAILED) {
         emit({ status: 'error', message: 'Update download failed. Please try again.' });
       }
     });
@@ -177,7 +204,6 @@ export async function initPlayInAppUpdates(): Promise<() => Promise<void>> {
       }
     });
 
-    // Initial check on boot
     checkForPlayUpdate().catch(() => {});
   } catch (err) {
     console.warn('[PlayInAppUpdates] Init warning:', err);

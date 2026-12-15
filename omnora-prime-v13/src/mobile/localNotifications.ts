@@ -1,10 +1,4 @@
-import { Capacitor } from '@capacitor/core';
-import {
-  LocalNotifications,
-  type LocalNotificationSchema,
-  type ActionPerformed,
-  type Channel,
-} from '@capacitor/local-notifications';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 
 export type NotificationCategory = 'task' | 'expense' | 'stock' | 'general';
 
@@ -25,6 +19,38 @@ export interface LocalNotificationPayload {
   extra?: Record<string, unknown>;
 }
 
+interface LocalNotificationsPlugin {
+  checkPermissions(): Promise<{ display: string }>;
+  requestPermissions(): Promise<{ display: string }>;
+  createChannel(channel: {
+    id: string;
+    name: string;
+    description?: string;
+    importance?: number;
+    visibility?: number;
+    vibration?: boolean;
+    sound?: string;
+  }): Promise<void>;
+  schedule(options: {
+    notifications: Array<{
+      id: number;
+      title: string;
+      body: string;
+      channelId?: string;
+      extra?: Record<string, unknown>;
+      schedule?: { at: Date; allowWhileIdle?: boolean };
+    }>;
+  }): Promise<void>;
+  getPending(): Promise<{ notifications: Array<{ id: number }> }>;
+  cancel(options: { notifications: Array<{ id: number }> }): Promise<void>;
+  addListener(
+    eventName: 'localNotificationActionPerformed',
+    listenerFunc: (action: { notification?: { extra?: Record<string, unknown> } }) => void
+  ): Promise<{ remove: () => Promise<void> }>;
+}
+
+const LocalNotifications = registerPlugin<LocalNotificationsPlugin>('LocalNotifications');
+
 const PREFS_STORAGE_KEY = 'noxis_mobile_notification_prefs_v1';
 
 const DEFAULT_PREFS: NotificationPreferences = {
@@ -34,12 +60,12 @@ const DEFAULT_PREFS: NotificationPreferences = {
   lowStockAlerts: true,
 };
 
-const CHANNELS: Channel[] = [
+const CHANNELS = [
   {
     id: 'noxis_alerts',
     name: 'Operational & Expense Alerts',
     description: 'High-priority alerts for expenses, payments, and low stock',
-    importance: 4, // IMPORTANCE_HIGH
+    importance: 4,
     visibility: 1,
     vibration: true,
     sound: 'default',
@@ -48,7 +74,7 @@ const CHANNELS: Channel[] = [
     id: 'noxis_tasks',
     name: 'Task & Shift Reminders',
     description: 'Scheduled reminders for production tasks and follow-ups',
-    importance: 3, // IMPORTANCE_DEFAULT
+    importance: 3,
     visibility: 1,
     vibration: true,
     sound: 'default',
@@ -145,7 +171,7 @@ export async function initLocalNotifications(
 
     actionListenerHandle = await LocalNotifications.addListener(
       'localNotificationActionPerformed',
-      (action: ActionPerformed) => {
+      (action) => {
         const route = action.notification?.extra?.route;
         if (typeof route === 'string' && route.startsWith('/') && routeNavigator) {
           routeNavigator(route);
@@ -190,23 +216,25 @@ export async function sendLocalNotification(
   const id = payload.id ?? generateSafeId();
   const channelId = category === 'task' ? 'noxis_tasks' : 'noxis_alerts';
 
-  const notification: LocalNotificationSchema = {
-    id,
-    title: payload.title,
-    body: payload.body,
-    channelId,
-    extra: {
-      category,
-      route: payload.route ?? '/dashboard',
-      ...(payload.extra ?? {}),
-    },
-    ...(payload.scheduleAt
-      ? { schedule: { at: payload.scheduleAt, allowWhileIdle: true } }
-      : {}),
-  };
-
   try {
-    await LocalNotifications.schedule({ notifications: [notification] });
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id,
+          title: payload.title,
+          body: payload.body,
+          channelId,
+          extra: {
+            category,
+            route: payload.route ?? '/dashboard',
+            ...(payload.extra ?? {}),
+          },
+          ...(payload.scheduleAt
+            ? { schedule: { at: payload.scheduleAt, allowWhileIdle: true } }
+            : {}),
+        },
+      ],
+    });
     return { scheduled: true, id };
   } catch (err) {
     console.warn('[LocalNotifications] Schedule failed:', err);
