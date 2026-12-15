@@ -51,6 +51,7 @@ import { saveLicenseToLocal } from "../(onboarding)/license/actions";
 import { getRegionConfig } from "@/lib/industry/regionConfigs";
 import { humanizeError } from '@/lib/utils/errors';
 import { getIndustryLockStatus } from "@/store/BusinessProfileStore";
+import { MobileNotificationSettings } from "@/components/mobile/MobileNotificationSettings";
 
 interface HubInfo {
   ip: string;
@@ -1115,6 +1116,7 @@ export default function SettingsPage() {
                     </div>
 
                     <div className="space-y-4">
+                      <MobileNotificationSettings />
                       <ToggleItem 
                         label="Email Notifications" 
                         desc="Daily summaries of branch activity and pending tasks."

@@ -17,6 +17,7 @@ import Script from "next/script";
 import ElectronMotionWrapper from "@/components/providers/ElectronMotionWrapper";
 import { SyncProvider } from '@/providers/SyncProvider';
 import { MobileSyncListener } from '@/components/shell/MobileSyncListener';
+import { CapacitorBridgeProvider } from '@/components/mobile/CapacitorBridgeProvider';
 import { StartupOptimizer } from '@/components/shell/StartupOptimizer';
 import { OMNORA_ORGANIZATION_SCHEMA, NOXIS_SOFTWARE_SCHEMA } from '@/components/StructuredData';
 
@@ -262,6 +263,7 @@ export default async function RootLayout({
                         {children}
                         <AskNoxis />
                         <MobileSyncListener />
+                        <CapacitorBridgeProvider />
                       </AppShell>
                     </GlobalErrorBoundary>
                   </IndustryProvider>
